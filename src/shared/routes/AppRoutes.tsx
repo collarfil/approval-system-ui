@@ -1,115 +1,66 @@
-import {
-    Routes,
-    Route,
-    Navigate,
-} from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import AppShell from "@/shared/layout/AppShell";
+import { PageLoader } from "@/shared/ui";
+import { GuestOnly, RequireAdmin, RequireAuth } from "./guards";
 
-import AuthLayout from "../layouts/AuthLayout";
-import DashboardLayout from "../layouts/DashboardLayout";
-
-import PublicRoute from "./PublicRoute";
-import ProtectedRoute from "./ProtectedRoute";
-
-import LoginPage from "@/features/auth/pages/LoginPage";
-
-import DepartmentPage from "@/features/departments/pages/DepartmentPage";
-import RolePage from "@/features/roles/pages/RolePage";
-import UserPage from "@/features/users/pages/UserPage";
-import WorkflowPage from "@/features/workflow/pages/WorkflowPage";
-import DashboardPage from "@/features/dashboard/pages/DashboardPage";
-import RequestPage  from "@/features/requests/pages/RequestPage";
-import ApprovalPage from "@/features/approvals/pages/ApprovalPage";
-import FileUploadPage from "@/features/file-uploads/pages/FileUploadPage";
-import NotificationPage from "@/features/notifications/pages/NotificationPage";
-import AuditLogPage from "@/features/audit-log/pages/AuditLogPage";
-import ReportPage from "@/features/reports/pages/ReportPage";
+const LandingPage = lazy(() => import("@/features/landing/LandingPage"));
+const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
+const RegisterPage = lazy(() => import("@/features/auth/RegisterPage"));
+const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
+const RequestsPage = lazy(() => import("@/features/requests/RequestsPage"));
+const RequestDetailPage = lazy(() => import("@/features/requests/RequestDetailPage"));
+const ApprovalsPage = lazy(() => import("@/features/approvals/ApprovalsPage"));
+const NotificationsPage = lazy(() => import("@/features/notifications/NotificationsPage"));
+const ReportsPage = lazy(() => import("@/features/reports/ReportsPage"));
+const WorkflowsPage = lazy(() => import("@/features/workflows/WorkflowsPage"));
+const WorkflowDetailPage = lazy(() => import("@/features/workflows/WorkflowDetailPage"));
+const DocumentsPage = lazy(() => import("@/features/documents/DocumentsPage"));
+const UsersPage = lazy(() => import("@/features/users/UsersPage"));
+const DepartmentsPage = lazy(() => import("@/features/directory/DepartmentsPage"));
+const RolesPage = lazy(() => import("@/features/directory/RolesPage"));
+const AuditLogPage = lazy(() => import("@/features/audit-log/AuditLogPage"));
+const NotFoundPage = lazy(() => import("@/features/landing/NotFoundPage"));
 
 export default function AppRoutes() {
     return (
-        <Routes>
+        <Suspense fallback={<PageLoader />}>
+            <Routes>
+                <Route path="/" element={<LandingPage />} />
 
-            {/* Public Routes */}
-
-            <Route element={<PublicRoute />}>
-
-                <Route element={<AuthLayout />}>
-
-                    <Route
-                        path="/login"
-                        element={<LoginPage />}
-                    />
-
+                <Route element={<GuestOnly />}>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
                 </Route>
 
-            </Route>
+                <Route element={<RequireAuth />}>
+                    <Route element={<AppShell />}>
+                        <Route path="/dashboard" element={<DashboardPage />} />
+                        <Route path="/requests" element={<RequestsPage />} />
+                        <Route path="/requests/:id" element={<RequestDetailPage />} />
+                        <Route path="/approvals" element={<ApprovalsPage />} />
+                        <Route path="/notifications" element={<NotificationsPage />} />
+                        <Route path="/reports" element={<ReportsPage />} />
+                        <Route path="/workflows" element={<WorkflowsPage />} />
+                        <Route path="/workflows/:id" element={<WorkflowDetailPage />} />
+                        <Route path="/documents" element={<DocumentsPage />} />
 
-            {/* Protected Routes */}
+                        <Route element={<RequireAdmin />}>
+                            <Route path="/users" element={<UsersPage />} />
+                            <Route path="/departments" element={<DepartmentsPage />} />
+                            <Route path="/roles" element={<RolesPage />} />
+                            <Route path="/audit-log" element={<AuditLogPage />} />
+                        </Route>
 
-            <Route element={<ProtectedRoute />}>
-
-                <Route element={<DashboardLayout />}>
-
-                    <Route
-                        path="/dashboard"
-                        element={<DashboardPage />}
-                    />
-
-                    <Route
-                        path="/departments"
-                        element={<DepartmentPage />}
-                    />
-
-                    <Route
-                        path="/roles"
-                        element={<RolePage />}
-                    />
-                    <Route
-                        path="/users"
-                        element={<UserPage />}
-                    />
-                    <Route
-                        path="/file-uploads"
-                        element={<FileUploadPage />}
-                    />
-                    <Route
-                        path="/requests"
-                        element={<RequestPage />}
-                    />
-                    <Route 
-                    path="/approvals"
-                    element={<ApprovalPage />}
-                    />
-                    <Route
-                        path="/notifications"
-                        element={<NotificationPage />}
-                    />
-                    <Route
-                    path="/reports"
-                    element={<ReportPage />}
-                    />
-                    <Route 
-                    path="/audit-logs"
-                    element={<AuditLogPage />}
-                    />
-                    <Route
-    path="/requests"
-    element={<RequestPage />}
-/>
-                   <Route
-    path="/workflow"
-    element={<WorkflowPage />}
-/>
+                        {/* Old paths from the previous UI */}
+                        <Route path="/workflow" element={<Navigate to="/workflows" replace />} />
+                        <Route path="/audit-logs" element={<Navigate to="/audit-log" replace />} />
+                        <Route path="/file-uploads" element={<Navigate to="/documents" replace />} />
+                    </Route>
                 </Route>
- 
-            </Route>
 
-            {/* Default */}
-
-            <Route
-                path="*"
-                element={<Navigate to="/login" replace />}
-            />
-
-        </Routes>
+                <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+        </Suspense>
     );
 }
